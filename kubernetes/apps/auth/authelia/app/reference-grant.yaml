@@ -1,0 +1,14 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: ReferenceGrant
+metadata:
+  name: internal-extauth-ref
+spec:
+  from:
+    - kind: SecurityPolicy
+      group: gateway.envoyproxy.io
+      namespace: network
+  to:
+    - kind: Service
+      group: ''
+      name: authelia
