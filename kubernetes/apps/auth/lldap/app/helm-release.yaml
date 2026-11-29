@@ -25,6 +25,7 @@ spec:
               LLDAP_HTTP_PORT: &http-port 8080
               LLDAP_LDAP_PORT: &ldap-port 5389
               LLDAP_SMTP_OPTIONS__ENABLE_PASSWORD_RESET: false
+              LLDAP_LDAP_BASE_DN: 'dc=tablar,dc=ovh'
             envFrom:
               - secretRef:
                   name: lldap-secrets
