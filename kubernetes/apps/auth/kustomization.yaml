@@ -7,6 +7,6 @@ replacements:
 resources:
   - ./namespace.yaml
   - ./authelia/ks.yaml
-  - ./keycloak/ks.yaml
+  # - ./keycloak/ks.yaml
   - ./lldap/ks.yaml
   # - ./oauth2-proxy/ks.yaml
