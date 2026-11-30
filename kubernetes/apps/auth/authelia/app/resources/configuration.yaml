@@ -42,7 +42,6 @@ access_control:
     # Bypass domains that have their own auth
     - domain:
         - auth.lan.tablar.ovh
-        - authelia.lan.tablar.ovh
         - cinema.lan.tablar.ovh
         - grafana.lan.tablar.ovh
         - immich.lan.tablar.ovh
@@ -71,7 +70,7 @@ session:
   cookies:
     - name: authelia_session
       domain: lan.tablar.ovh
-      authelia_url: https://authelia.lan.tablar.ovh
+      authelia_url: https://auth.lan.tablar.ovh
       default_redirection_url: https://lan.tablar.ovh
 
 regulation:
