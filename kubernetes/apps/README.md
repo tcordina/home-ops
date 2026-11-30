@@ -29,9 +29,11 @@ Everything running inside the Kubernetes cluster is defined in this directory.
 | ------------------------------------------- | ----------------------------------------------------------------------------- |
 | [Immich](https://immich.app/)               | Photo library                                                                 |
 | [Jellyfin](https://jellyfin.org/)           | Media streaming service                                                       |
+| [Navidrome](https://www.navidrome.org/)     | Music streaming service                                                       |
 | [Sonarr](https://sonarr.tv/)                | TV show automation / management                                               |
 | [Radarr](https://radarr.video/)             | Movie automation / management                                                 |
 | [Bazarr](https://www.bazarr.media/)         | Subtitle files automation / management                                        |
+| [Lidarr](https://lidarr.audio/)             | Music automation / management
 | [Prowlarr](https://prowlarr.com/)           | Torrent indexer manager                                                       |
 | [qBittorrent](https://www.qbittorrent.org/) | Torrent client (behind a VPN via [Gluetun](https://github.com/qdm12/gluetun)) |
 
@@ -39,10 +41,12 @@ Everything running inside the Kubernetes cluster is defined in this directory.
 
 | App                                                    | Purpose                                 |
 | ------------------------------------------------------ | --------------------------------------- |
+| [Authelia](https://www.authelia.com)                   | Authentication / Single sign-on         |
+| [Light LDAP](https://github.com/lldap/lldap)           | Idendity provider                       |
+| [NetBird](https://netbird.io/)                         | Remote access                           |
 | [Discord Bot](https://gitlab.com/tcordina/discord-bot) | Custom bot running on my Discord server |
 | [GitLab Runner](https://docs.gitlab.com/runner/)       | CI/CD executor                          |
 | [OpenCloud](https://opencloud.eu/)                     | File storage                            |
-| [Keycloak](https://www.keycloak.org/)                  | Single sign-on provider                 |
 
 ---
 
