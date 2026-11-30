@@ -6,6 +6,9 @@ configMapGenerator:
       - resources/configuration.yaml
     name: authelia
 generatorOptions:
+  annotations:
+    # Disable or env substitution wont work for authelia config file
+    kustomize.toolkit.fluxcd.io/substitute: disabled
   disableNameSuffixHash: true
 
 resources:
