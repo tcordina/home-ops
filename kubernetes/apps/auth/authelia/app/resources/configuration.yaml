@@ -37,19 +37,8 @@ authentication_backend:
     user: 'uid=authelia,ou=people,dc=tablar,dc=ovh'
 
 access_control:
-  default_policy: deny
+  default_policy: bypass
   rules:
-    # Bypass domains that have their own auth
-    - domain:
-        - auth.lan.tablar.ovh
-        - cinema.lan.tablar.ovh
-        - grafana.lan.tablar.ovh
-        - immich.lan.tablar.ovh
-        - lldap.lan.tablar.ovh
-        - music.lan.tablar.ovh
-        - seerr.lan.tablar.ovh
-      policy: bypass
-    # Admin routes
     - domain:
         - alertmanager.lan.tablar.ovh
         - bazarr.lan.tablar.ovh
