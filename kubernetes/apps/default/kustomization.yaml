@@ -7,4 +7,5 @@ replacements:
 resources:
   - ./namespace.yaml
   - ./discord-bot/ks.yaml
+  - ./glance/ks.yaml
   - ./opencloud/ks.yaml
