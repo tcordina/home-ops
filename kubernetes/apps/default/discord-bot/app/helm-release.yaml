@@ -69,8 +69,8 @@ spec:
                   exec:
                     command: ["/main", "--health"]
                   initialDelaySeconds: 5
-                  periodSeconds: 10
-                  timeoutSeconds: 3
+                  periodSeconds: 30
+                  timeoutSeconds: 5
                   failureThreshold: 3
               startup: *probes
             resources:
