@@ -22,6 +22,7 @@ spec:
             env:
               NB_HOSTNAME: cluster
               NB_LOG_LEVEL: info
+              NB_ENABLE_PQ_MLKEM: true
             envFrom:
               - secretRef:
                   name: netbird-secret
