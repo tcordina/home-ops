@@ -94,24 +94,53 @@ spec:
       config:
         global:
           resolve_timeout: 5m
+        time_intervals:
+          - name: quiet-hours
+            time_intervals:
+              - times:
+                  - start_time: '23:00'
+                    end_time: '24:00'
+                  - start_time: '00:00'
+                    end_time: '09:00'
+                location: ${TIMEZONE}
         route:
-          group_by: ["alertname", "namespace"]
+          group_by: ['namespace', 'alertname']
           group_wait: 30s
           group_interval: 5m
           repeat_interval: 12h
           receiver: "null"
           routes:
-            # prometheus stack heartbeat
-            - match:
-                alertname: Watchdog
-              receiver: "null"
-            # default routes
-            - match:
-                severity: critical
-              receiver: "telegram"
-            - match:
-                severity: warning
-              receiver: "null"
+            # silence prometheus heartbeat and built-in noise-reduction helper alert
+            - receiver: "null"
+              matchers:
+                - alertname =~ "Watchdog|InfoInhibitor"
+
+            # group host/node alerts (disk full, high memory, CPU)
+            - receiver: "telegram"
+              matchers:
+                - severity = "critical"
+                - prometheusrule = "node-exporter"
+              group_by: ['alertname']
+              group_wait: 1m
+
+            # group warning alerts
+            - receiver: "telegram"
+              matchers:
+                - severity = "warning"
+              group_by: ['namespace', 'prometheusrule']
+              group_wait: 2m
+              group_interval: 15m
+              repeat_interval: 24h
+              mute_time_intervals:
+                - quiet-hours
+
+            # group critical alerts
+            - receiver: "telegram"
+              matchers:
+                - severity = "critical"
+              group_by: ['namespace', 'prometheusrule']
+              mute_time_intervals:
+                - quiet-hours
 
         receivers:
           - name: "null"
@@ -120,16 +149,31 @@ spec:
               - bot_token_file: /etc/alertmanager/secrets/alertmanager-telegram-secrets/bot_token
                 chat_id: 506962726
                 parse_mode: HTML
-                message: |
-                  {{ range .Alerts }}
-                  {{ if eq .Status "firing" }}🔴{{ else }}✅{{ end }} <b>{{ .Status | toUpper }} - {{ .Labels.alertname }}</b>
-                  ID: <code>{{ .Fingerprint }}</code>
-                  Severity: <b>{{ .Labels.severity | toUpper }}</b>
-                  Namespace: {{ .Labels.namespace }}
-                  {{ .Annotations.description }}
-                  {{ end }}
+                message: |-
+                  {{ if eq .Status "firing" }}{{ if eq .CommonLabels.severity "warning" }}⚠️ <b>WARNING</b>{{ else }}🔴 <b>FIRING</b>{{ end }}{{ else }}✅ <b>RESOLVED</b>{{ end }} ({{ len .Alerts }})
+                  {{- if .CommonLabels.prometheusrule }}
+                  📋 <b>Rule Group:</b> <code>{{ .CommonLabels.prometheusrule }}</code>
+                  {{- end }}
+                  {{- if .CommonLabels.namespace }}
+                  📦 <b>Namespace:</b> <code>{{ .CommonLabels.namespace }}</code>
+                  {{- end }}
+                  {{- if .CommonLabels.pod }}
+                  🚀 <b>Pod:</b> <code>{{ .CommonLabels.pod }}</code>
+                  {{- end }}
+                  {{- if .CommonLabels.job_name }}
+                  ⚙️ <b>Job:</b> <code>{{ .CommonLabels.job_name }}</code>
+                  {{- end }}
+
+                  {{- range .Alerts }}
+                  • <b>{{ .Labels.alertname }}</b>
+                    {{- if .Labels.pod }} (<code>{{ .Labels.pod }}</code>){{ end -}}
+                    {{- if .Labels.job_name }} (<code>{{ .Labels.job_name }}</code>){{ end -}}: {{ or .Annotations.summary .Annotations.description }}
+                  {{- end }}
+
+                  <a href="{{ .ExternalURL }}/#/silences/new?filter=%7Bnamespace%3D%22{{ .CommonLabels.namespace }}%22%7D">Silence Namespace</a>
 
       alertmanagerSpec:
+        externalUrl: https://alertmanager.${DOMAIN}
         secrets:
           - alertmanager-telegram-secrets
 
@@ -173,12 +217,12 @@ spec:
     kubeProxy:
       enabled: false
 
-    customRules:
-      KubePodCrashLooping:
-        severity: "critical"
-      KubePodNotReady:
-        severity: "critical"
-      KubeJobFailed:
-        severity: "critical"
-      KubeJobNotCompleted:
-        severity: "critical"
+    # customRules:
+    #   KubePodCrashLooping:
+    #     severity: "critical"
+    #   KubePodNotReady:
+    #     severity: "critical"
+    #   KubeJobFailed:
+    #     severity: "critical"
+    #   KubeJobNotCompleted:
+    #     severity: "critical"
